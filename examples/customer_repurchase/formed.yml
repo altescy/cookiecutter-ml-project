@@ -1,0 +1,12 @@
+required_modules:
+  - formed.integrations.mlflow
+  - customer_repurchase.interface.workflow.steps
+
+workflow:
+  organizer:
+    type: mlflow
+    experiment_name: "customer_repurchase"
+    log_execution_metrics: true
+    cache:
+      type: filesystem
+      directory: .formed/cache

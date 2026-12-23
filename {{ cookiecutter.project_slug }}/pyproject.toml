@@ -1,0 +1,25 @@
+[project]
+name = "{{ cookiecutter.project_slug }}"
+version = "0.1.0"
+requires-python = ">={{ cookiecutter.python_version }},<3.15"
+dependencies = [
+    "formed[mlflow]==0.0.13",
+    "mlflow>=3.9,<4",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+{% if cookiecutter.use_web_api == 'yes' %}    "fastapi>=0.115",
+    "uvicorn>=0.34",
+{% endif -%}
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+{% if cookiecutter.use_web_api == 'yes' %}    "httpx2",
+{% endif %}    "pyright>=1.1.400",
+    "pytest>=8",
+    "ruff>=0.12",
+]

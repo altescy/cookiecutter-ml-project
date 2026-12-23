@@ -1,0 +1,12 @@
+required_modules:
+  - formed.integrations.mlflow
+  - {{ cookiecutter.__package_name }}.interface.workflow.steps
+
+workflow:
+  organizer:
+    type: mlflow
+    experiment_name: "{{ cookiecutter.project_slug }}"
+    log_execution_metrics: true
+    cache:
+      type: filesystem
+      directory: .formed/cache

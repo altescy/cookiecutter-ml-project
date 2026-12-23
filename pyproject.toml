@@ -1,0 +1,28 @@
+[project]
+name = "cookiecutter-ml-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = [
+    "cookiecutter>=2.6,<3",
+    "pyright>=1.1.400",
+    "pytest>=8",
+    "ruff>=0.12",
+]
+
+[tool.ruff]
+line-length = 120
+include = ["tests/**/*.py", "hooks/**/*.py", "scripts/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.pyright]
+include = ["tests", "hooks", "scripts"]
+# The fixture modules are type-checked inside the generated package.
+exclude = ["tests/integration/fixtures"]
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

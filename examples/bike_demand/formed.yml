@@ -1,0 +1,12 @@
+required_modules:
+  - formed.integrations.mlflow
+  - bike_demand.interface.workflow.steps
+
+workflow:
+  organizer:
+    type: mlflow
+    experiment_name: "bike_demand"
+    log_execution_metrics: true
+    cache:
+      type: filesystem
+      directory: .formed/cache

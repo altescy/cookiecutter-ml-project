@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.formed/
+mlruns/
+mlartifacts/
+mlflow.db*
+/predictions.*
+.env
+.DS_Store

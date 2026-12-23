@@ -1,0 +1,12 @@
+required_modules:
+  - formed.integrations.mlflow
+  - text_classification.interface.workflow.steps
+
+workflow:
+  organizer:
+    type: mlflow
+    experiment_name: "text_classification"
+    log_execution_metrics: true
+    cache:
+      type: filesystem
+      directory: .formed/cache
