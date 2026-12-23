@@ -1,35 +1,60 @@
 # Cookiecutter ML Project
 
-Start a Python ML project with [formed](https://github.com/altescy/formed),
-Jsonnet and [MLflow](https://mlflow.org/). The generated scaffold contains
-no example data, feature definitions, estimators or training experiments.
-You provide the task implementation. An optional FastAPI entry point and
-the batch command share the same prediction interface.
+A [Cookiecutter](https://github.com/cookiecutter/cookiecutter) template for
+Python ML projects with [formed](https://github.com/altescy/formed),
+Jsonnet and [MLflow](https://mlflow.org/). Batch jobs and an optional FastAPI
+service share one prediction interface. Each project includes uv, Ruff,
+Pyright, pytest and a GitHub Actions workflow.
+
+The generated project leaves the data, features, model and experiments to
+you. To train a model immediately, [run a reference implementation](#run-the-reference-implementations).
 
 ## Generate a project
 
-Install [uv](https://docs.astral.sh/uv/) and Make, then run from this checkout:
+Install Git and [uv](https://docs.astral.sh/uv/). Run this command in the
+directory where you want to create your project. The template comes directly
+from GitHub.
 
 ```sh
-uvx cookiecutter . --output-dir ../
+uvx cookiecutter gh:altescy/cookiecutter-ml-project
 ```
 
-To accept the defaults and check the empty scaffold:
+Answer the prompts and allow Cookiecutter to run the template hooks.
+Accepting all defaults creates `my_ml_project/`. To skip the prompts, use
+one of these commands instead.
+
+**Batch only, with all defaults**
 
 ```sh
-uvx cookiecutter . --no-input --output-dir ../
-cd ../my_ml_project
+uvx cookiecutter gh:altescy/cookiecutter-ml-project --no-input
+```
+
+**Batch and FastAPI, with a custom project name**
+
+```sh
+uvx cookiecutter gh:altescy/cookiecutter-ml-project --no-input \
+    project_name="Demand Forecast" use_web_api=yes
+```
+
+### Check the generated project
+
+The following commands use the default project and require Make. For the
+FastAPI example above, replace both occurrences of `my_ml_project` with
+`demand_forecast`.
+
+```sh
+cd my_ml_project
 uv sync
 make all
 uv run python -m my_ml_project.interface.cli.batch --help
 ```
 
-Commit the generated `uv.lock`. Begin with the generated README and
-`src/<package>/domain/data.py`. Define the observation, dataset, features,
-model and metrics. Try a fit and evaluation in Python before adding a Jsonnet
-entry point in `configs/experiments/`.
-Training and inference require your implementation. The initial checks
-exercise the interfaces without training a model.
+The checks exercise the scaffold without training a model. Commit the
+generated `uv.lock` in your new project. Follow its README to define
+`Observation` in `src/<package>/domain/data.py`, implement training and
+evaluation, and add your first Jsonnet workflow in `configs/experiments/`.
+
+### Template options
 
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -38,11 +63,9 @@ exercise the interfaces without training a model.
 | `python_version` | 3.13 | Choose 3.12, 3.13 or 3.14. |
 | `use_web_api` | no | Choose `yes` to generate `interface/web/`, API tests and direct dependencies for FastAPI, Uvicorn and the test client. |
 
-Keep Cookiecutter hooks enabled. With `use_web_api=no`, the generation hooks
-omit the web package and its unit and integration tests. If you regenerate
-over an existing web package, generation stops before deleting any user files.
-Use a fresh destination. Disabling hooks skips both validation and cleanup.
-MLflow may still install FastAPI and Uvicorn as transitive dependencies.
+Use a fresh destination. The hooks validate the project name and remove
+the web package and its tests when `use_web_api=no`. MLflow may still
+install FastAPI and Uvicorn as transitive dependencies.
 
 ## Where code belongs
 
@@ -66,64 +89,64 @@ inputs and runs without `MODEL_URI`.
 
 ## Run the reference implementations
 
-[Next-day bike demand](examples/bike_demand/README.md) implements the task
-interfaces with an attributed extract of UCI Bike Sharing. It demonstrates
-time-based splits, feature selection, a moving average, Ridge and Elastic Net.
+Each example is a standalone project with data, a lockfile, tests and CI.
+The linked guides cover training, evaluation, model export and inference.
+
+| Project | What to try | Batch I/O | HTTP |
+| --- | --- | --- | --- |
+| [Next-day bike demand](examples/bike_demand/README.md) | Compare lag features, moving averages, Ridge and Elastic Net on UCI Bike Sharing | CSV | Yes |
+| [Restaurant review sentiment](examples/text_classification/README.md) | Train a PyTorch classifier with formed and compare word and word-pair features on Yelp reviews | JSON Lines | Yes |
+| [Customer repurchase](examples/customer_repurchase/README.md) | Vary SQL aggregates and lookback windows on UCI Online Retail, then reuse the saved query for scoring | DuckDB | No |
+
+Clone the repository once to get the examples and the template source.
+
+```sh
+git clone https://github.com/altescy/cookiecutter-ml-project.git
+cd cookiecutter-ml-project
+```
+
+For a first experiment, run the bike demand comparison from the repository
+root. The two runs use the same validation dates.
 
 ```sh
 cd examples/bike_demand
 uv sync --locked
-make all
 export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
 uv run formed workflow run configs/experiments/history.jsonnet --step validation
 uv run formed workflow run configs/experiments/moving_average.jsonnet
+uv run mlflow ui --backend-store-uri "$MLFLOW_TRACKING_URI"
 ```
 
-[Restaurant review sentiment](examples/text_classification/README.md)
-uses formed's PyTorch integration and the Yelp subset of UCI Sentiment
-Labelled Sentences. It compares words and word pairs, learns a vocabulary
-on the training split and restores the vocabulary, weights and label order for inference.
+Compare the parent runs in the `bike_demand` experiment. Follow the
+[bike demand guide](examples/bike_demand/README.md#export-and-evaluate)
+to export a model and use its `runs:/` URI for evaluation and inference.
+All three examples also accept registered MLflow versions and aliases.
+Only text classification installs PyTorch. On Linux it uses CPU wheels.
+
+## Develop the template
+
+From the root of a local clone, install the locked dependencies and preview
+your changes in a fresh sibling directory.
 
 ```sh
-cd examples/text_classification
 uv sync --locked
-make all
-export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
-uv run formed workflow run configs/experiments/words.jsonnet --step validation
-uv run formed workflow run configs/experiments/bigrams.jsonnet --step validation
+uv run cookiecutter . --output-dir ..
 ```
 
-[Customer repurchase](examples/customer_repurchase/README.md) uses DuckDB
-to aggregate UCI Online Retail orders before the data reaches Python. Compare
-SQL definitions, lookback windows and classifiers on the same customers.
-The saved model supplies the query for later batch jobs. This example uses
-`use_web_api=no` and includes its own snapshot.
+Use `make format` to format the template tooling. Run `make all` to check
+the hooks, sync script and tests with Ruff and Pyright, verify example
+consistency and run pytest.
 
-```sh
-cd examples/customer_repurchase
-uv sync --locked
-make all
-export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
-uv run formed workflow run configs/experiments/extended.jsonnet --step validation
-uv run formed workflow run configs/experiments/long_window.jsonnet --step validation
-```
+The tests generate projects with and without the API, add a small task from
+[test fixtures](tests/integration/fixtures/) and exercise training, model
+restoration and inference. They also run the three standalone examples in
+isolated environments with locked dependencies.
 
-Compare the resulting parent runs with
-`uv run mlflow ui --backend-store-uri "$MLFLOW_TRACKING_URI"`.
-The example READMEs show how to run the full workflow to save an artifact,
-evaluate it with `MODEL_URI` and run batch inference. All three use the
-same application code for bounded prediction with different adapters for
-CSV, JSON Lines and DuckDB. Use the printed `runs:/` URI directly.
-All three examples support registered MLflow versions and resolve aliases
-before recording predictions. Bike demand and text classification also
-demonstrate HTTP serving.
+Use `TEMPLATE_PYTHON=3.12 make test` to select the test interpreter for
+generated projects and examples. GitHub Actions tests Python 3.12, 3.13
+and 3.14.
 
-Run each block from the repository root. Each directory is a complete
-project with its own lockfile, tests and CI workflow. You can also copy
-any example directory to a separate checkout. Only the classification example
-adds PyTorch. On Linux it selects CPU wheels from the PyTorch index.
-
-## Keep the examples in sync
+### Keep the examples in sync
 
 Run these commands at the repository root.
 
@@ -155,25 +178,3 @@ Each example owns the remaining sources, including settings, factories and
 prediction routes. It also owns its task tests, data, README, formed settings,
 Jsonnet, Python version and dependencies. The [sync script](scripts/sync_examples.py)
 uses its `.python-version` when rendering CI.
-
-## Develop the template
-
-```sh
-uv sync --locked
-make format
-make all
-```
-
-Ruff and Pyright check the hooks, sync script and template tests.
-`make all` also runs the consistency check and pytest. Tests render projects
-with and without the API, exercise sync in a temporary checkout and run all three
-standalone examples with their locked dependencies in isolated environments.
-Both generated projects receive a tiny task from [test fixtures](tests/integration/fixtures/).
-The tests run the Python quickstart and workflow, restore the saved predictor and check
-batch output. The API-enabled test also checks MLflow metrics and compares
-single and batched HTTP predictions with CLI output. The fixtures are never included in generated projects.
-Use `TEMPLATE_PYTHON=3.12 make test` to select the test interpreter for
-generated projects and examples. GitHub Actions tests Python 3.12, 3.13
-and 3.14.
-
-See [Architecture](docs/architecture.md) for the workflow and extension points.

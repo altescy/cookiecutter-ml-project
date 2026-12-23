@@ -12,6 +12,10 @@ make all
 Commit `uv.lock` and add dependencies with `uv add`. The initial tests
 check configuration and adapters without training a model.
 
+For working implementations, see the template's
+[examples](https://github.com/altescy/cookiecutter-ml-project/tree/main/examples)
+and [architecture guide](https://github.com/altescy/cookiecutter-ml-project/blob/main/docs/architecture.md).
+
 ## Where to put code
 
 | Package | What belongs here | May import |
