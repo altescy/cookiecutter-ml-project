@@ -156,13 +156,14 @@ def test_generated_project(tmp_path: Path, api: str) -> None:
     assert (project / "tests/unit/interface/web").exists() == (api == "yes")
     assert "csv" not in (project / "src/custom_task/interface/cli/batch.py").read_text()
     config = tomllib.loads((project / "pyproject.toml").read_text())
+    assert config["project"]["requires-python"] == f">={python},<3.16"
     dependencies = config["project"]["dependencies"]
     assert any(dep.startswith("pydantic-settings") for dep in dependencies)
     assert any(dep.startswith("fastapi") for dep in dependencies) == (api == "yes")
     assert any(dep.startswith("uvicorn") for dep in dependencies) == (api == "yes")
     assert any(dep.startswith("httpx2") for dep in config["dependency-groups"]["dev"]) == (api == "yes")
     assert not any(dep.startswith(("scikit-learn", "pandas", "skops", "torch", "safetensors")) for dep in dependencies)
-    assert (project / ".github/workflows/ci.yml").is_file()
+    assert f'python-version: "{python}"' in (project / ".github/workflows/ci.yml").read_text()
     for path in project.rglob("*"):
         if path.is_file():
             assert "cookiecutter." not in path.read_text(), path

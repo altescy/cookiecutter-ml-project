@@ -7,7 +7,8 @@ No external account, networked database or HTTP service is required.
 
 ## Compare feature definitions
 
-Run the commands from this directory with Python 3.12 and uv.
+Run the commands from this directory with uv and Python 3.12 through 3.15.
+The local `.python-version` selects 3.12 by default.
 
 ```sh
 uv sync --locked

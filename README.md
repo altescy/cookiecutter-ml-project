@@ -33,7 +33,7 @@ uvx cookiecutter gh:altescy/cookiecutter-ml-project --no-input
 
 ```sh
 uvx cookiecutter gh:altescy/cookiecutter-ml-project --no-input \
-    project_name="Demand Forecast" use_web_api=yes
+    project_name="Demand Forecast" python_version=3.15 use_web_api=yes
 ```
 
 ### Check the generated project
@@ -60,7 +60,7 @@ evaluation, and add your first Jsonnet workflow in `configs/experiments/`.
 | --- | --- | --- |
 | `project_name` | My ML Project | Display name |
 | `project_slug` | Derived from the name | Directory, distribution and MLflow experiment. Hyphens become underscores in the Python package. |
-| `python_version` | 3.13 | Choose 3.12, 3.13 or 3.14. |
+| `python_version` | 3.13 | Choose 3.12, 3.13, 3.14 or 3.15. |
 | `use_web_api` | no | Choose `yes` to generate `interface/web/`, API tests and direct dependencies for FastAPI, Uvicorn and the test client. |
 
 Use a fresh destination. The hooks validate the project name and remove
@@ -142,9 +142,8 @@ The tests generate projects with and without the API, add a small task from
 restoration and inference. They also run the three standalone examples in
 isolated environments with locked dependencies.
 
-Use `TEMPLATE_PYTHON=3.12 make test` to select the test interpreter for
-generated projects and examples. GitHub Actions tests Python 3.12, 3.13
-and 3.14.
+Use `TEMPLATE_PYTHON=3.15 make test` to select the test interpreter for
+generated projects and examples. GitHub Actions tests Python 3.12 through 3.15.
 
 ### Keep the examples in sync
 

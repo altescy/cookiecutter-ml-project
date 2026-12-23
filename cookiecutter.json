@@ -2,6 +2,6 @@
   "project_name": "My ML Project",
   "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '_').replace('-', '_') }}",
   "__package_name": "{{ cookiecutter.project_slug.replace('-', '_') }}",
-  "python_version": ["3.13", "3.12", "3.14"],
+  "python_version": ["3.13", "3.12", "3.14", "3.15"],
   "use_web_api": ["no", "yes"]
 }
